@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original photos (re-download with scripts/fetch-assets.mjs, resize with scripts/optimize-images.mjs)
+/assets-src/

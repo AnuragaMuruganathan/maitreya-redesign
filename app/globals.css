@@ -1,26 +1,243 @@
 @import "tailwindcss";
 
+/* Brand tokens — taken from the original Elementor theme (#485342 sage, #C7CEC9/#DBE2DD mist)
+   plus the logo's own maroon (#8A2334) used only as a fine accent. */
+@theme {
+  --color-ivory: #f2f3ee;
+  --color-paper: #f8f8f4;
+  --color-mist: #dbe2dd;
+  --color-mist-2: #c7cec9;
+  --color-sage: #485342;
+  --color-sage-2: #3a4335;
+  --color-forest: #2f372c;
+  --color-ink: #181818;
+  --color-maroon: #8a2334;
+
+  --font-serif: var(--font-jacques), "Times New Roman", serif;
+  --font-sans: var(--font-raleway), system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nav-h: 64px;
+  --section-y: clamp(28px, 5.5vh, 64px);
+  --gutter: clamp(20px, 4vw, 64px);
+  /* one screen below the sticky header */
+  --screen: calc(100svh - var(--nav-h));
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-h: 76px;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
+  background: var(--color-ivory);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-sage);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-maroon);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Jacques Francois for headings and quotes; Raleway for reading text and UI. */
+h1,
+h2,
+h3,
+blockquote {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+  font-weight: 400;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@layer components {
+  /* Sections take the height of their content. */
+  .section {
+    position: relative;
+    padding-block: var(--section-y);
+    padding-inline: var(--gutter);
+  }
+
+  /* On desktop, exactly one screen below the header; the section's stretchy
+     part (lg:flex-1 lg:min-h-0) absorbs the difference. */
+  @media (width >= 64rem) {
+    .section-fit {
+      height: max(var(--screen), 560px);
+    }
+  }
+
+  .display {
+    font-size: clamp(2.4rem, min(1.4rem + 3.6vw, 1rem + 6.5vh), 4.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+  .title {
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
+    line-height: 1.1;
+  }
+  .caps {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1.6rem;
+    border: 1px solid currentColor;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.35s var(--ease-out-soft),
+      color 0.35s var(--ease-out-soft),
+      border-color 0.35s var(--ease-out-soft);
+  }
+  .btn-solid {
+    background: var(--color-sage);
+    border-color: var(--color-sage);
+    color: var(--color-ivory);
+  }
+  .btn-solid:hover {
+    background: var(--color-forest);
+    border-color: var(--color-forest);
+  }
+  .btn-ghost:hover {
+    background: var(--color-sage);
+    border-color: var(--color-sage);
+    color: var(--color-ivory);
+  }
+  .btn-light {
+    background: var(--color-ivory);
+    border-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+  .btn-light:hover {
+    background: transparent;
+    color: var(--color-ivory);
+  }
+  .btn-ghost-light {
+    color: var(--color-ivory);
+  }
+  .btn-ghost-light:hover {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-out-soft);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Logo files are alpha masks, so they take the current text colour. */
+  .logo-mask {
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
+  .logo-wordmark {
+    mask-image: url("/brand/wordmark.png");
+    aspect-ratio: 135 / 59;
+  }
+  .logo-mark {
+    mask-image: url("/brand/mark.png");
+    aspect-ratio: 214 / 282;
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-sage) 35%, transparent);
+    padding: 0.45rem 0;
+    font-size: 1rem;
+    color: var(--color-ink);
+    border-radius: 0;
+    transition: border-color 0.3s;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-sage-2) 65%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--color-sage);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-maroon);
+    outline-offset: 4px;
+  }
+  .field[aria-invalid="true"] {
+    border-bottom-color: var(--color-maroon);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+.marquee-track[data-reverse="true"] {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
 }
